@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora Redline</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b0b0b;
+color:white;
+}
+
+/* TOPO */
+
+.topo{
+text-align:center;
+background:black;
+padding:15px;
+border-bottom:3px solid red;
+}
+
+.logo{
+width:220px;
+}
+
+#parceriaBtn{
+margin-top:10px;
+padding:10px 20px;
+background:#111;
+border:2px solid red;
+color:white;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+/* LAYOUT */
+
+.container{
+display:flex;
+height:calc(100vh - 120px);
+}
+
+.menu{
+width:70%;
+padding:20px;
+overflow:auto;
+}
+
+.painel{
+width:30%;
+background:#151515;
+border-left:3px solid red;
+padding:20px;
+}
+
+/* TÍTULOS */
+
+h2{
+color:red;
+border-bottom:2px solid red;
+padding-bottom:5px;
+}
+
+/* BOTÕES */
+
+.botoes{
+display:flex;
+flex-wrap:wrap;
+gap:10px;
+margin-top:10px;
+margin-bottom:25px;
+}
+
+.itemBtn{
+background:#111;
+border:2px solid red;
+color:white;
+padding:10px;
+border-radius:8px;
+cursor:pointer;
+width:120px;
+text-align:center;
+font-weight:bold;
+transition:0.2s;
+}
+
+.itemBtn:hover{
+background:red;
+}
+
+.valor{
+font-size:12px;
+color:#ccc;
+margin-top:4px;
+}
+
+/* PAINEL DIREITO */
+
+.item{
+border-bottom:1px solid #333;
+padding:6px;
+}
+
+.total{
+font-size:22px;
+color:red;
+margin-top:10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="topo">
+
+<img src="logo.png" class="logo">
+
+<br>
+
+<button id="parceriaBtn" onclick="toggleParceria()">
+Parceria OFF
+</button>
+
+</div>
+
+<div class="container">
+
+<div class="menu" id="menu"></div>
+
+<div class="painel">
+
+<h2>Itens Selecionados</h2>
+
+<div id="lista"></div>
+
+<div class="total">
+Total: $ <span id="total">0</span>
+</div>
+
+<br>
+
+<button onclick="limpar()">Limpar</button>
+
+</div>
+
+</div>
+
+<script>
+
+let parceria=false
+let total=0
+
+const categorias=[
+
+{
+titulo:"Full Tuning",
+itens:[
+{nome:"Motor",normal:150000,parceria:140000},
+{nome:"Freio",normal:150000,parceria:140000},
+{nome:"Transmissão",normal:150000,parceria:140000},
+{nome:"Suspensão",normal:100000,parceria:90000},
+{nome:"Turbo",normal:220000,parceria:200000},
+{nome:"Full Tuning",normal:600000,parceria:550000}
+]
+},
+
+{
+titulo:"Pinturas",
+itens:[
+{nome:"Metálico",normal:70000,parceria:60000},
+{nome:"Cromado",normal:80000,parceria:60000},
+{nome:"Fosco",normal:70000,parceria:60000},
+{nome:"Metal",normal:80000,parceria:60000},
+{nome:"Perolado + Cor",normal:100000,parceria:90000},
+{nome:"RGB",normal:120000,parceria:90000},
+{nome:"Fumaça no Pneu",normal:50000,parceria:50000}
+]
+},
+
+{
+titulo:"Acessórios Externos",
+itens:[
+{nome:"Aerofólio",normal:100000,parceria:90000},
+{nome:"Parachoque D/T",normal:40000,parceria:30000},
+{nome:"Saias Laterais",normal:40000,parceria:30000},
+{nome:"Retrovisor",normal:40000,parceria:30000},
+{nome:"Teto ou Chassi",normal:40000,parceria:30000},
+{nome:"Paralama",normal:40000,parceria:30000},
+{nome:"Grelha",normal:40000,parceria:30000},
+{nome:"Bloco/Motor",normal:100000,parceria:80000}
+]
+},
+
+{
+titulo:"Estética Automotiva",
+itens:[
+{nome:"Neon ou Xenon",normal:50000,parceria:40000},
+{nome:"Insulfilm",normal:45000,parceria:35000},
+{nome:"Rodas",normal:100000,parceria:80000},
+{nome:"Decals",normal:100000,parceria:90000},
+{nome:"Placa",normal:40000,parceria:30000},
+{nome:"Cor da Roda",normal:50000,parceria:50000},
+{nome:"Modulo Neon",normal:100000,parceria:90000}
+]
+},
+
+{
+titulo:"Blindagem",
+itens:[
+{nome:"Blindagem Pneu",normal:35000,parceria:0},
+{nome:"Full Blindagem",normal:1800000,parceria:1700000}
+]
+}
+
+]
+
+function criarMenu(){
+
+let menu=document.getElementById("menu")
+menu.innerHTML=""
+
+categorias.forEach(cat=>{
+
+let titulo=document.createElement("h2")
+titulo.innerText=cat.titulo
+menu.appendChild(titulo)
+
+let div=document.createElement("div")
+div.className="botoes"
+
+cat.itens.forEach(i=>{
+
+let valor=parceria?i.parceria:i.normal
+
+let btn=document.createElement("button")
+btn.className="itemBtn"
+
+btn.innerHTML=`
+${i.nome}
+<div class="valor">${valor.toLocaleString()}</div>
+`
+
+btn.onclick=()=>addItem(i.nome,valor)
+
+div.appendChild(btn)
+
+})
+
+menu.appendChild(div)
+
+})
+
+}
+
+function addItem(nome,valor){
+
+let div=document.createElement("div")
+div.className="item"
+div.innerText=nome+" - "+valor.toLocaleString()
+
+document.getElementById("lista").appendChild(div)
+
+total+=valor
+document.getElementById("total").innerText=total.toLocaleString()
+
+}
+
+function limpar(){
+
+document.getElementById("lista").innerHTML=""
+total=0
+document.getElementById("total").innerText=0
+
+}
+
+function toggleParceria(){
+
+parceria=!parceria
+
+let btn=document.getElementById("parceriaBtn")
+
+if(parceria){
+
+btn.innerText="Parceria ON"
+btn.style.background="green"
+
+}else{
+
+btn.innerText="Parceria OFF"
+btn.style.background="#111"
+
+}
+
+criarMenu()
+
+}
+
+criarMenu()
+
+</script>
+
+</body>
+</html>
